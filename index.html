@@ -2,207 +2,280 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<title>FIB HR Interview Tool</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<title>FIB HR Bewerbungs­gespräch</title>
 
 <style>
-body{font-family:Arial;background:#1e1e1e;color:#fff;padding:20px;user-select:none}
-.container{max-width:1300px;margin:auto;background:#2c2c2c;padding:20px;border-radius:10px}
-h1{text-align:center;color:#e74c3c}
-.question{background:#3a3a3a;padding:15px;border-radius:8px;margin-top:15px}
-.solution{color:#f1c40f;font-size:14px;margin-top:8px}
-button{padding:10px 14px;margin:4px;border:none;border-radius:5px;cursor:pointer}
-.correct{background:#27ae60}.half{background:#f39c12}.wrong{background:#c0392b}
+body{
+  margin:0;
+  background:#0d1117;
+  font-family:Segoe UI, Arial, sans-serif;
+  color:#e6edf3;
+}
+.container{
+  max-width:950px;
+  margin:30px auto;
+  background:#161b22;
+  padding:30px;
+  border-radius:12px;
+  box-shadow:0 0 25px rgba(0,0,0,.6);
+}
+h1,h2,h3{margin-top:0}
+label{margin-top:14px;display:block;font-weight:600}
+input,textarea{
+  width:100%;
+  padding:8px;
+  margin-top:6px;
+  border-radius:6px;
+  border:none;
+  background:#0d1117;
+  color:#fff;
+  user-select:text!important;
+}
+textarea{resize:vertical}
+button{
+  margin-top:15px;
+  padding:10px 18px;
+  border:none;
+  border-radius:6px;
+  font-weight:600;
+  cursor:pointer;
+}
+.primary{background:#238636;color:#fff}
+.secondary{background:#30363d;color:#fff}
+.danger{background:#da3633;color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.timer{float:right;font-weight:600}
+.question{
+  background:#0d1117;
+  padding:20px;
+  border-radius:10px;
+  margin-top:20px;
+  user-select:none;
+}
+.answers label{
+  display:inline-block;
+  margin-right:15px;
+  font-weight:normal;
+}
 .hidden{display:none}
-textarea,input{width:100%;padding:8px;margin:6px 0}
-.timer{text-align:center;font-size:20px;color:#1abc9c}
-.people label{display:block}
-footer{font-size:10px;color:#aaa;text-align:right;margin-top:40px}
+.footer{
+  margin-top:40px;
+  font-size:11px;
+  opacity:.6;
+  text-align:right;
+}
 </style>
 </head>
 
 <body>
 <div class="container">
-<h1>FIB HR Interview – Vollständiger Fragenkatalog</h1>
 
-<h3>Bewerberdaten</h3>
-<input id="name" placeholder="Name (Pflicht)">
-<input id="di" placeholder="DI (Pflicht)">
+<h1>FIB – HR Bewerbungs­gespräch
+<span class="timer" id="timer">00:00</span>
+</h1>
 
-<div class="timer" id="timer">00:00</div>
-<button id="start" disabled>▶ Start</button>
+<div id="start">
+<label>Bewerber – Name</label>
+<input id="bewerberName">
 
-<div id="box" class="question hidden"></div>
-<div id="sol" class="solution hidden"></div>
+<label>Bewerber – Dienst-ID</label>
+<input id="bewerberID">
 
-<div id="btns" class="hidden">
-<button class="correct">Richtig</button>
-<button class="half">Teilweise</button>
-<button class="wrong">Falsch</button>
+<button class="primary" onclick="startInterview()">Gespräch starten</button>
 </div>
 
-<button id="end" class="hidden">Gespräch beenden</button>
+<div id="interview" class="hidden">
+<div class="question">
+<h3 id="qTitle"></h3>
+<p id="qText"></p>
+<p><b>Musterlösung:</b> <span id="qAnswer"></span></p>
 
-<h3 id="peopleTitle" class="hidden">Gesprächsbeteiligte</h3>
-<div id="people" class="people hidden">
-<label><input type="checkbox" value="Silas Vaught | 254550"> Silas Vaught | 254550</label>
-<label><input type="checkbox" value="Alfredo Nays | 137948"> Alfredo Nays | 137948</label>
-<label><input type="checkbox" value="Abu Alii | 250016"> Abu Alii | 250016</label>
-<label><input type="checkbox" value="Aaron Blood | 94840"> Aaron Blood | 94840</label>
-<label><input type="checkbox" value="Emma Crybaby | 58184"> Emma Crybaby | 58184</label>
-<label><input type="checkbox" value="Ruben Riannon | 124964"> Ruben Riannon | 124964</label>
-<label><input type="checkbox" value="Nate Nays | 137965"> Nate Nays | 137965</label>
-<label><input type="checkbox" value="Calliou Croft | 212073"> Calliou Croft | 212073</label>
-<label><input type="checkbox" value="Cry Bozo | 150632"> Cry Bozo | 150632</label>
-<label><input type="checkbox" value="Tim Suarez | 15078"> Tim Suarez | 15078</label>
-<label><input type="checkbox" value="Rheiner Ordner | 289086"> Rheiner Easy | 289086</label>
-<label><input type="checkbox" value="Lia Outis | 115582"> Lia Outis | 115582</label>
-<label><input type="checkbox" value="Arda Starboy | 272649"> Arda Celestial | 272649</label>
-<label><input type="checkbox" value="Volker Stefen | 183495"> Volker Stefen | 183495</label>
-<label><input type="checkbox" value="Felix McCalley | 295473"> Felix McCalley | 295473</label>
+<div class="answers">
+<label><input type="radio" name="rate" value="1"> Richtig</label>
+<label><input type="radio" name="rate" value="0.5"> Halb</label>
+<label><input type="radio" name="rate" value="0"> Falsch</label>
 </div>
 
-<h3 id="hrTitle" class="hidden">HR-Kommentar</h3>
-<textarea id="hr" class="hidden"></textarea>
-
-<button id="pdf" class="hidden">📄 PDF exportieren</button>
-
-<footer>
-Erstellt von Silas Vaught | 254550<br>
-Aktualisiert am 02.01.2026 von Silas Vaught | 254550
-</footer>
+<button class="primary" onclick="nextQ()">Weiter</button>
+<button class="danger" onclick="finish()">Gespräch beenden</button>
 </div>
+</div>
+
+<div id="end" class="hidden">
+<h2>Auswertung</h2>
+<div id="summary"></div>
+
+<label>HR-Kommentar</label>
+<textarea id="hrComment"></textarea>
+
+<label>
+HR-Namen (max. 3 – nur HR-Liste Bewerbungs­gespräche)
+</label>
+<input id="hrNames" placeholder="Name 1, Name 2, Name 3">
+
+<button class="primary" onclick="makePDF()">PDF erstellen</button>
+</div>
+
+<div class="footer">
+Erstellt von Silas Vaught<br>
+Aktualisiert am 14.01.2026
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script>
-const { jsPDF } = window.jspdf;
-
-/* ================== ALLE FRAGEN ================== */
-const questions = [
-{q:"Wer ist die höchste Instanz im Staat und Oberbefehlshaber?",a:"Regierung; Oberbefehlshaber ist der Gouverneur",law:"BDG"},
-{q:"Was ist ein Korruptionsdelikt?",a:"Jede Straftat eines Beamten",law:"StGB"},
-{q:"Was ist die Pflicht bei Kenntnis von Korruption?",a:"Schnellstmögliche Meldung an FIBCO / Justiz",law:"BDG"},
-{q:"Wann darf eine Weisung abgelehnt werden?",a:"Bei Unzuständigkeit oder Gesetzesverstoß",law:"BDG §3"},
-{q:"Wie lange gilt die Amtsverschwiegenheit?",a:"Auch nach Dienstende",law:"BDG"},
-{q:"Was passiert bei rechtskräftiger Verurteilung?",a:"Sofortige Beendigung des Dienstverhältnisses",law:"BDG"},
-{q:"Wie lange dauert die Arbeitssperre pro Wanted?",a:"72 Stunden pro Hafteinheit",law:"BDG"},
-{q:"Maximale interne Disziplinarbuße?",a:"100.000$",law:"BDG"},
-{q:"Konsequenz bei rassistischen Äußerungen?",a:"Kündigung",law:"BDG"},
-{q:"Darf man gegen Familienmitglieder ermitteln?",a:"Nein (Befangenheit)",law:"BDG"},
-
-{q:"Wie lange müssen Bodycam-Aufnahmen aufbewahrt werden?",a:"48 Stunden",law:"BDG"},
-{q:"Welche Interaktionen müssen aufgezeichnet werden?",a:"Alle Interaktionen bis zur letzten Maßnahme",law:"BDG"},
-{q:"Wann müssen Rechte verlesen werden?",a:"Nach Handschellen, spätestens vor Strafakte",law:"StPO"},
-{q:"Folge fehlender Rechteverlesung?",a:"Akte löschen, Beschuldigter frei",law:"StPO"},
-{q:"Wer überwacht Beamte?",a:"Justiz und FIB",law:"BDG"},
-
-{q:"Wann ist eine Schusswaffe illegal?",a:"Ohne Seriennummer oder Staatseigentum außerhalb Dienst",law:"WaffG"},
-{q:"Darf Dienstwaffe privat geführt werden?",a:"Nein",law:"WaffG"},
-{q:"Dürfen Hieb- und Stichwaffen ohne Schein getragen werden?",a:"Ja",law:"WaffG"},
-{q:"Was bei Notwehr mit illegaler Waffe?",a:"Sofortige Meldung an LSPD/SAHP/FIB",law:"WaffG"},
-{q:"Darf Staatseigentum weitergegeben werden?",a:"Nein, strafbar",law:"StGB"},
-{q:"Darf FIB mit illegalen Waffen ermitteln?",a:"Ja, verdeckt, danach Vernichtung",law:"BDG"},
-
-{q:"Was ist Amtsmissbrauch?",a:"Missbrauch der Stellung für ungerechtfertigte Vorteile",law:"BDG"},
-{q:"Wann darf Privatgrund betreten werden?",a:"Haft-/Durchsuchungsbefehl oder Gefahr im Verzug",law:"StPO"},
-{q:"Darf gegen Immunitätsträger ermittelt werden?",a:"Nein, nur Beweise sichern",law:"GG"},
-{q:"Wer kann Immunität aufheben?",a:"Regierung oder Parlament",law:"GG"},
-{q:"Wie lange ist ein Haftbefehl gültig?",a:"30 Tage",law:"StPO"},
-{q:"Verjährung der meisten Delikte?",a:"72 Stunden",law:"StGB"},
-{q:"Was passiert bei falscher Beurkundung?",a:"Strafbare Handlung",law:"BDG"}
+/* ===== FRAGEN – ALLE ===== */
+const questions=[
+{q:"Wer ist die höchste Instanz im Staat und Oberbefehlshaber aller Streitkräfte?",a:"Die Regierung; Oberbefehlshaber ist der Gouverneur."},
+{q:"Was versteht man unter einem Korruptionsdelikt?",a:"Jede Straftat, die von einem Beamten begangen wird."},
+{q:"Welche Pflicht hat ein Beamter bei Kenntnis eines Korruptionsdelikts?",a:"Meldung bei der FIBCO oder Justiz."},
+{q:"Dürfen Sie eine Weisung Ihres Vorgesetzten ablehnen?",a:"Ja, bei Unzuständigkeit oder Gesetzesverstoß."},
+{q:"Wie lange besteht die Amtsverschwiegenheit?",a:"Auch nach Dienstende."},
+{q:"Was passiert bei rechtskräftiger Verurteilung eines Beamten?",a:"Sofortige Beendigung des Dienstverhältnisses."},
+{q:"Wie wird das Wiedereinstellungsverbot berechnet?",a:"72 Stunden pro Wanted."},
+{q:"Was ist die maximale interne Disziplinarbuße?",a:"100.000 $."},
+{q:"Welche Konsequenz haben rassistische Äußerungen?",a:"Kündigung."},
+{q:"Dürfen eigene Familienmitglieder verfolgt werden?",a:"Nein, Befangenheit."},
+{q:"Wann müssen Rechte verlesen werden?",a:"Nach Fesselung, spätestens vor Strafakte."},
+{q:"Was passiert bei fehlender Rechteverlesung?",a:"Akte löschen, Person entlassen."},
+{q:"Wie lange müssen Bodycam-Aufnahmen aufbewahrt werden?",a:"48 Stunden."},
+{q:"Welche Interaktionen müssen aufgezeichnet werden?",a:"Alle bis zur letzten Interaktion."},
+{q:"Wann muss ein Dienstausweis vorgezeigt werden?",a:"Bei Verlangen durch Justiz/FIB."},
+{q:"Was passiert bei Nicht-Ausweisen?",a:"Strafbarkeit."},
+{q:"Dürfen Ermittlungen gegen Immunitätsträger geführt werden?",a:"Nein, nur Beweise sammeln."},
+{q:"Wer kann parlamentarische Immunität aufheben?",a:"Regierung oder Parlamentsmehrheit."},
+{q:"Wann darf Privatgrund betreten werden?",a:"Mit Befehl oder Gefahr im Verzug."},
+{q:"Was ist Amtsmissbrauch?",a:"Missbrauch der Stellung für Vorteil."},
+{q:"Wann ist eine Schusswaffe illegal?",a:"Ohne Seriennummer oder Staatseigentum außer Dienst."},
+{q:"Dürfen Dienstwaffen privat geführt werden?",a:"Nein."},
+{q:"Dürfen Hieb- und Stichwaffen ohne Lizenz getragen werden?",a:"Ja."},
+{q:"Was ist bei Notwehr mit illegaler Waffe zu tun?",a:"Sofortige Meldung an Exekutive."},
+{q:"Dürfen FIB-Agenten illegal handeln?",a:"Ja, verdeckt, danach Vernichtung."},
+{q:"Wie lange ist ein Haftbefehl gültig?",a:"30 Tage."},
+{q:"Was passiert bei rechtswidrigen Beweisen?",a:"Beweis ist nichtig."},
+{q:"Was ist Meineid?",a:"Vorsätzliche Falschaussage unter Eid."},
+{q:"Unterschied Straftat / Ordnungswidrigkeit?",a:"Haft vs. Geldbuße."},
+{q:"Verjährung der meisten Delikte?",a:"72 Stunden."}
 ];
 
-/* ================== LOGIK ================== */
-let idx=0, seconds=0, timer;
-let history=[], audit=[];
-const shuffled=[...questions].sort(()=>Math.random()-0.5);
+/* ===== VARS ===== */
+let i=0,start,end,timerInt;
+let answers=[],logs=[];
 
-function logEvent(text){
- audit.push(`[${new Date().toLocaleTimeString()} | Sek ${seconds}] ${text}`);
+/* ===== START ===== */
+function startInterview(){
+  start=new Date();
+  logs.push({event:"Start",time:0});
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("interview").classList.remove("hidden");
+  timerInt=setInterval(updateTimer,1000);
+  showQ();
 }
 
-const name=document.getElementById("name");
-const di=document.getElementById("di");
-const start=document.getElementById("start");
-[name,di].forEach(e=>e.oninput=()=>start.disabled=!(name.value&&di.value));
-
-start.onclick=()=>{
- logEvent("Gespräch gestartet");
- start.classList.add("hidden");
- document.getElementById("box").classList.remove("hidden");
- document.getElementById("sol").classList.remove("hidden");
- document.getElementById("btns").classList.remove("hidden");
- document.getElementById("end").classList.remove("hidden");
-
- timer=setInterval(()=>{seconds++;
- document.getElementById("timer").innerText=
- String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");},1000);
- load();
-};
-
-function load(){
- document.getElementById("box").innerHTML="<b>Frage:</b><br>"+shuffled[idx].q;
- document.getElementById("sol").innerHTML="<b>Lösung:</b> "+shuffled[idx].a+
- "<br><small>"+shuffled[idx].law+"</small>";
+function updateTimer(){
+  let s=Math.floor((new Date()-start)/1000);
+  let m=Math.floor(s/60); s%=60;
+  document.getElementById("timer").innerText=
+  String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
 }
 
-document.querySelectorAll("#btns button").forEach(b=>{
- b.onclick=()=>{
-  const pts=b.classList.contains("correct")?2:b.classList.contains("half")?1:0;
-  history.push({...shuffled[idx],pts,sec:seconds});
-  logEvent(`Frage ${idx+1} bewertet: ${pts}/2`);
-  idx++;
-  idx<shuffled.length?load():finish();
- };
-});
+function showQ(){
+  document.getElementById("qTitle").innerText="Frage "+(i+1);
+  document.getElementById("qText").innerText=questions[i].q;
+  document.getElementById("qAnswer").innerText=questions[i].a;
+  document.querySelectorAll("input[name=rate]").forEach(r=>r.checked=false);
+}
 
-document.getElementById("end").onclick=finish;
+function nextQ(){
+  const sel=document.querySelector("input[name=rate]:checked");
+  if(!sel){alert("Bitte Bewertung auswählen");return;}
+  let sec=Math.floor((new Date()-start)/1000);
+  answers.push(Number(sel.value));
+  logs.push({event:"Weiter",frage:i+1,sekunde:sec});
+  i++;
+  if(i>=questions.length){finish();return;}
+  showQ();
+}
 
 function finish(){
- clearInterval(timer);
- logEvent("Gespräch beendet");
- document.getElementById("peopleTitle").classList.remove("hidden");
- document.getElementById("people").classList.remove("hidden");
- document.getElementById("hrTitle").classList.remove("hidden");
- document.getElementById("hr").classList.remove("hidden");
- document.getElementById("pdf").classList.remove("hidden");
+  clearInterval(timerInt);
+  end=new Date();
+  let sec=Math.floor((end-start)/1000);
+  logs.push({event:"Ende",sekunde:sec});
+  document.getElementById("interview").classList.add("hidden");
+  document.getElementById("end").classList.remove("hidden");
+
+  let sum=answers.reduce((a,b)=>a+b,0);
+  let pct=Math.round((sum/answers.length)*100);
+  document.getElementById("summary").innerHTML=
+  `<b>Fragen:</b> ${answers.length}<br>
+   <b>Punkte:</b> ${sum}<br>
+   <b>Ergebnis:</b> ${pct}%`;
 }
 
-/* ================== PDF ================== */
-document.getElementById("pdf").onclick=()=>{
- if(!document.getElementById("hr").value)return alert("HR-Kommentar fehlt");
- const doc=new jsPDF();let y=15;
- const line=t=>{if(y>280){doc.addPage();y=15}doc.text(t,10,y);y+=7};
+/* ===== PDF ===== */
+function makePDF(){
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF();
+  let y=10;
 
- line("FIB HR Interview – Vollständige Auswertung");
- line(`Name: ${name.value} | DI: ${di.value}`);
- line(`Dauer: ${seconds} Sekunden`);y+=5;
+  pdf.setFont("helvetica","bold");
+  pdf.text("FIB HR Bewerbungs­gespräch",10,y); y+=8;
+  pdf.setFont("helvetica","normal");
+  pdf.text(`Bewerber: ${bewerberName.value} | ID: ${bewerberID.value}`,10,y); y+=6;
+  pdf.text(`Start: ${start.toLocaleString()}`,10,y); y+=6;
+  pdf.text(`Ende: ${end.toLocaleString()}`,10,y); y+=10;
 
- history.forEach((h,n)=>{
-  line(`Frage ${n+1}: ${h.q}`);
-  line(`Bewertung: ${h.pts}/2 | Sekunde ${h.sec}`);
-  line(`Lösung: ${h.a}`);
-  line(`Rechtsgrundlage: ${h.law}`);y+=4;
- });
+  answers.forEach((a,idx)=>{
+    pdf.setFont("helvetica","bold");
+    pdf.text(`Frage ${idx+1}`,10,y); y+=5;
+    pdf.setFont("helvetica","normal");
+    pdf.text(questions[idx].q,12,y); y+=6;
+    pdf.text("Antwort: "+questions[idx].a,12,y); y+=6;
+    pdf.text("Bewertung: "+a,12,y); y+=8;
+    if(y>270){pdf.addPage();y=10;}
+  });
 
- line("=== SERVER-LOG ===");
- audit.forEach(a=>line(a));
+  pdf.addPage();
+  pdf.setFont("helvetica","bold");
+  pdf.text("Auswertung",10,10);
+  pdf.setFont("helvetica","normal");
+  pdf.text(document.getElementById("summary").innerText,10,18);
 
- doc.save(`HR_${name.value}_DI_${di.value}.pdf`);
-};
+  pdf.text("HR-Kommentar:",10,40);
+  pdf.text(hrComment.value||"-",10,48);
 
-/* ================== ANTI SCREENSHOT ================== */
-document.addEventListener("keydown",e=>{
- if(e.key==="PrintScreen"||((e.ctrlKey||e.metaKey)&&["c","p","s"].includes(e.key))){
-  e.preventDefault();logEvent("Screenshot / Copy / Print Versuch");
-  alert("Aktion protokolliert");
- }
-});
+  pdf.text("HR-Namen:",10,80);
+  pdf.text(hrNames.value,10,88);
+
+  pdf.addPage();
+  pdf.setFont("helvetica","bold");
+  pdf.text("Logs",10,10);
+  pdf.setFont("helvetica","normal");
+  let ly=18;
+  logs.forEach(l=>{
+    pdf.text(JSON.stringify(l),10,ly);
+    ly+=6;
+    if(ly>270){pdf.addPage();ly=10;}
+  });
+
+  pdf.save(`${bewerberName.value}_${bewerberID.value}.pdf`);
+}
+
+/* ===== SCHUTZ + LOG ===== */
 document.addEventListener("contextmenu",e=>{
- e.preventDefault();logEvent("Rechtsklick Versuch");
+  e.preventDefault();
+  logs.push({event:"Rechtsklick",sekunde:Math.floor((new Date()-start)/1000)});
 });
-document.addEventListener("copy",e=>{
- e.preventDefault();logEvent("Copy Versuch");
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.key==="F12"){
+    e.preventDefault();
+    logs.push({event:"Shortcut",sekunde:Math.floor((new Date()-start)/1000)});
+  }
 });
 </script>
+
 </body>
 </html>
